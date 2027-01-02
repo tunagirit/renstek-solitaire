@@ -17,9 +17,9 @@ import renstek.core.Shell;
 
 /** Solitaire'in ekranları (A Karo tasarımı). Kuralları Board ve Game bilir. */
 final class App extends Shell {
-    static final String VERSION = "0.1.0";
+    static final String VERSION = "0.1.1";
     private static final int TYPES = 10, DAILY = 11, STUCK = 12;
-    private static final int VARIANT = 100, DEAL = 101, DAY = 102, RESUME = 103, TOOL = 104, RESTART = 105, CARD = 106, TAB = 107, TRY = 108, ITEM = 109, AGAIN = 110, REPLAY = 111;
+    private static final int VARIANT = 100, DEAL = 101, DAY = 102, RESUME = 103, TOOL = 104, RESTART = 105, CARD = 106, AGAIN = 110, REPLAY = 111;
     private static final int UNDO = 0, REDO = 1, HINT = 2, COLLECT = 3;
     /** CARD dokunuşunda kart yerine boş deste. */
     private static final int STOCK = 200;
@@ -27,7 +27,7 @@ final class App extends Shell {
     private static final int TIMER = 5, LEFTY = 6, AUTO = 7, BLIND = 8;
     private static final String[] SETTING = {"mode", "dark", "language", "sound", "haptic", "timer", "left", "auto", "blind"};
     private static final int[] REWARD = {15, 25, 15, 35, 60, 30};
-    private static final int FRONT = 0, REAR = 1, COLOR = 2, TABLE = 3, PARTY = 4;
+    private static final int FRONT = 0, REAR = 1, TABLE = 3, PARTY = 4;
     private static final String[] GOODS = {"front", "back", "accent", "table", "win"};
     private static final int[] DEAR = {0, 300, 300, 400, 400, 500, 500, 600, 600, 800, 1000, 1500}, FEW = {0, 500, 500, 800, 1000, 1500};
     private static final int[][] PRICE = {DEAR, DEAR, DEAR, FEW, FEW};
@@ -37,14 +37,10 @@ final class App extends Shell {
 
     private final Path collect = path("M 12 15 L 12 3 M 7 8 L 12 3 L 17 8 M 4 15 L 4 20 L 20 20 L 20 15"), again = path("M 19 3.500 L 19 8 L 14.500 8 M 19 8 C 15 2 4 3 4 12 C 4 21 17 23 20 14"),
             card = path("M 6 3 L 18 3 L 18 21 L 6 21 Z M 12 9 L 14.500 12 L 12 15 L 9.500 12 Z"), pattern = path("M 6 3 L 18 3 L 18 21 L 6 21 Z M 6 9 L 12 3 M 6 15 L 18 3 M 6 21 L 18 9 M 12 21 L 18 15"),
-            drop = path("M 12 3 C 16 8 19 11 19 15 C 19 24 5 24 5 15 C 5 11 8 8 12 3 Z"), desk = path("M 3 6 L 21 6 L 21 18 L 3 18 Z M 3 14 L 21 14"),
+            desk = path("M 3 6 L 21 6 L 21 18 L 3 18 Z M 3 14 L 21 14"),
             spark = path("M 12 3 L 12 7 M 12 17 L 12 21 M 3 12 L 7 12 M 17 12 L 21 12 M 5.600 5.600 L 8.500 8.500 M 15.500 15.500 L 18.400 18.400 M 18.400 5.600 L 15.500 8.500 M 8.500 15.500 L 5.600 18.400");
-    private final Path[] tabs = {card, pattern, drop, desk, spark};
-
     private final Cards cards;
     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private final int[] worn = new int[5], owned = new int[5];
-    private int tab, tried;
     /** Oyun masasının rengi ve üstündeki yazılar. */
     private int felt, onFelt, dimFelt;
     private boolean darkFelt;
@@ -92,10 +88,7 @@ final class App extends Shell {
         super(a, "solitaire", VERSION, new int[] {R.raw.dugme, R.raw.kart, R.raw.not, R.raw.hata, R.raw.tamam, R.raw.bitti, R.raw.dagit}, SETTING,
                 new int[] {0, 0, 0, 1, 1, 1, 0, 1, 0}, new int[] {3, 2, -1, 0, 0, 0, 0, 0, 5}, new int[] {3, 2, 4});
         cards = new Cards(a.getAssets(), bold, title);
-        for (int i = 0; i < 5; i++) {
-            worn[i] = store.num(GOODS[i], 0);
-            owned[i] = store.num(GOODS[i] + "Own", 1);
-        }
+        sells(GOODS, PRICE, new Path[] {card, pattern, drop, desk, spark});
         for (int i = 0; i < 3; i++) slots[i] = Game.load(store.load(SLOT[i]));
         variant = store.num("variant", Board.KLONDIKE1);
         slot = store.num("slot", 0);
@@ -103,10 +96,6 @@ final class App extends Shell {
     }
 
     // --- görünüm ---
-
-    protected int chosen() {
-        return ACCENT[worn == null ? 0 : worn[COLOR]];
-    }
 
     protected void style() {
         super.style();
@@ -143,7 +132,6 @@ final class App extends Shell {
         holding = dragging = false;
         snap = true;
         party = show = 99;
-        if (screen == SHOP) tried = worn[tab];
     }
 
     private static String family(int v) {
@@ -813,40 +801,8 @@ final class App extends Shell {
                     return;
                 }
                 break;
-            case TAB:
-                tab = a;
-                tried = worn[a];
-                show = 99;
-                resetScroll();
-                break;
-            case TRY: look(a); break;
             case REPLAY: show = 0; break;
-            case ITEM: buy(a); break;
         }
-    }
-
-    private void look(int i) {
-        tried = i;
-        if (tab == PARTY) show = 0;
-    }
-
-    private void buy(int i) {
-        if ((owned[tab] >> i & 1) == 0) {
-            int coins = store.num("coins", 0);
-            look(i);
-            if (coins < PRICE[tab][i]) {
-                feel.play(Feel.ERROR);
-                return;
-            }
-            store.put("coins", coins - PRICE[tab][i]);
-            owned[tab] |= 1 << i;
-            store.put(GOODS[tab] + "Own", owned[tab]);
-            feel.play(Feel.DONE);
-        } else feel.play(Feel.TICK);
-        worn[tab] = i;
-        store.put(GOODS[tab], i);
-        style();
-        look(i);
     }
 
     // --- çizim ---
@@ -856,7 +812,6 @@ final class App extends Shell {
         if (s == HOME) home();
         else if (s == GAME) table();
         else if (s == STATS) stats();
-        else if (s == SHOP) shop();
         else how();
     }
 
@@ -1288,10 +1243,24 @@ final class App extends Shell {
         endPage(y, t("stats"));
     }
 
+    protected void trying(boolean picked) {
+        show = picked && tab == PARTY ? 0 : 99;
+    }
+
+    protected void swatch(int g, int i, float x, float y) {
+        int z = Math.round(33 * dp);
+        if (g == FRONT || g == REAR) canvas.drawBitmap(cards.get(g == FRONT ? Board.HEART * 13 + 11 : Cards.BACK, i, z, Cards.height(z)), x - z / 2f, y - Cards.height(z) / 2f, pen);
+        else if (g == PARTY) icon(spark, x, y, 28 * dp, i == tried ? mine : ink);
+        else {
+            box(x - 19 * dp, y - 19 * dp, x + 19 * dp, y + 19 * dp, 10 * dp, i == 0 ? bg : FELT[i]);
+            frame(x - 19 * dp, y - 19 * dp, x + 19 * dp, y + 19 * dp, 10 * dp, dp, line);
+        }
+    }
+
     /** Denenen görünümle küçük bir masa. */
-    private void preview(float l, float t, float r, float b) {
-        int front = tab == FRONT ? tried : worn[FRONT], rear = tab == REAR ? tried : worn[REAR], color = tab == COLOR ? ACCENT[tried] : accent, desk = tab == TABLE ? tried : worn[TABLE];
-        dress(front, rear, color, desk);
+    protected void sample(float l, float t, float r, float b) {
+        int front = look(FRONT), rear = look(REAR), desk = look(TABLE);
+        dress(front, rear, accent, desk);
         cards.fresh();
         box(l, t, r, b, 16 * dp, desk == 0 ? mix(bg, tile, .5f) : felt);
         canvas.save();
@@ -1317,68 +1286,7 @@ final class App extends Shell {
             }
         }
         canvas.restore();
-    }
-
-    private void shop() {
-        float l = column(520), rr = x0 + x1 - l, w = rr - l, ph = 132 * dp;
-        // Yer varsa örnek masa yukarıda sabit kalır, liste altında kayar
-        boolean stay = y1 - y0 > 520 * dp;
-        float top = (stay ? 60 + 52 + 8 : 60) * dp + (stay ? ph : 0), y = page(top);
-        int coins = store.num("coins", 0);
-        if (!stay) {
-            counter(l, y, rr, ph);
-            y += ph + 60 * dp;
-        }
-        y += paragraph(t("earn"), l + 4 * dp, y + 4 * dp, w - 8 * dp, 14 * dp, muted, true) + 14 * dp;
-        text(t(GOODS[tab]), l + 4 * dp, y + 10 * dp, 20 * dp, ink, LEFT, bold, w);
-        y += 30 * dp;
-        float rh = 62 * dp;
-        int n = PRICE[tab].length, kept = accent;
-        box(l, y, rr, y + rh * n, 16 * dp, tile);
-        for (int i = 0; i < n; i++, y += rh) {
-            float m = y + rh / 2, ix = l + 36 * dp;
-            boolean own = (owned[tab] >> i & 1) != 0, on = worn[tab] == i, can = own || coins >= PRICE[tab][i];
-            if (i == tried) box(l + 4 * dp, y + 3 * dp, rr - 4 * dp, y + rh - 3 * dp, 13 * dp, mix(tile, accent, .16f));
-            int z = Math.round(33 * dp);
-            canvas.save();
-            if (rtl) canvas.scale(-1, 1, ix, 0);
-            if (tab == FRONT) canvas.drawBitmap(cards.get(Board.HEART * 13 + 11, i, z, Cards.height(z)), ix - z / 2f, m - Cards.height(z) / 2f, pen);
-            else if (tab == REAR) canvas.drawBitmap(cards.get(Cards.BACK, i, z, Cards.height(z)), ix - z / 2f, m - Cards.height(z) / 2f, pen);
-            else if (tab == PARTY) icon(spark, ix, m, 28 * dp, i == tried ? mine : ink);
-            else {
-                box(ix - 19 * dp, m - 19 * dp, ix + 19 * dp, m + 19 * dp, 10 * dp, tab == COLOR ? ACCENT[i] : i == 0 ? bg : FELT[i]);
-                if (tab == TABLE) frame(ix - 19 * dp, m - 19 * dp, ix + 19 * dp, m + 19 * dp, 10 * dp, dp, line);
-            }
-            canvas.restore();
-            String s = on ? t("inUse") : own ? t("use") : "" + PRICE[tab][i];
-            float mark = on || own ? 0 : 12 * dp, bw = Math.min(w * .42f, Math.max(92 * dp, width(s, 15 * dp, normal) + 26 * dp + mark * 2));
-            hit(l, y, rr, y + rh, TRY, i, false);
-            if (!on) {
-                box(rr - 14 * dp - bw, m - 19 * dp, rr - 14 * dp, m + 19 * dp, 12 * dp, can ? own ? bg : kept : mix(tile, line, .5f));
-                hit(rr - 18 * dp - bw, y, rr, y + rh, ITEM, i, false);
-            }
-            if (mark > 0) coin(rr - 14 * dp - bw / 2 - width(s, 15 * dp, normal) / 2, m, 20 * dp, can ? onAccent : muted, can ? accent : tile);
-            text(s, rr - 14 * dp - bw / 2 + mark, m, 15 * dp, on ? mine : !can ? muted : own ? ink : onAccent, CENTER, normal, bw - 16 * dp);
-            text(t(GOODS[tab] + i), l + 68 * dp, m, 17 * dp, ink, LEFT, normal, w - 92 * dp - bw);
-        }
-        endPage(y, top, t("shop"));
-        String s = "" + coins;
-        float cw = text(s, rr - 2 * dp, y0 + 32 * dp, 19 * dp, ink, RIGHT, bold, 0);
-        coin(rr - cw - 17 * dp, y0 + 32 * dp, 23 * dp, ORANGE, ON_ORANGE);
-        if (stay) counter(l, y0 + 60 * dp, rr, ph);
-    }
-
-    /** Örnek masa ve altındaki bölüm düğmeleri. */
-    private void counter(float l, float y, float r, float h) {
-        preview(l, y, r, y + h);
         dress(worn[FRONT], worn[REAR], accent, worn[TABLE]);
-        y += h + 8 * dp;
-        float w = (r - l) / 5;
-        for (int i = 0; i < 5; i++) {
-            if (i == tab) box(l + w * i + dp, y, l + w * (i + 1) - dp, y + 44 * dp, 12 * dp, accent);
-            icon(tabs[i], l + w * (i + .5f), y + 22 * dp, 25 * dp, i == tab ? onAccent : ink);
-            hit(l + w * i, y, l + w * (i + 1), y + 44 * dp, TAB, i, false);
-        }
     }
 
     private void how() {

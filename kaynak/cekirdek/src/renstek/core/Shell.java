@@ -3,6 +3,7 @@ package renstek.core;
 import android.app.Activity;
 import android.graphics.Path;
 import android.os.Handler;
+import android.os.Message;
 import android.os.SystemClock;
 import java.util.Calendar;
 import java.util.Locale;
@@ -17,7 +18,7 @@ public abstract class Shell extends Ui {
     // Paneller; oyununkiler 10'dan başlar
     protected static final int NONE = 0, PICK = 1, SURE = 2, MENU = 3, WON = 4, LEAVE = 5;
     // Dokunma kimlikleri; oyununkiler 100'den başlar
-    protected static final int GO = 1, SHEET = 2, CLOSE = 3, BACK = 4, ROW = 5, CHOOSE = 6, TONGUE = 7, SWALLOW = 8, DISCARD = 9;
+    protected static final int GO = 1, SHEET = 2, CLOSE = 3, BACK = 4, ROW = 5, CHOOSE = 6, TONGUE = 7, SWALLOW = 8, DISCARD = 9, TAB = 10, TRY = 11, ITEM = 12;
     protected static final int MODE = 0, DARK = 1, LANG = 2, SOUND = 3, HAPTIC = 4;
     public static final int[] ACCENT = {ORANGE, 0xFF2E8FD0, 0xFF3C9A5F, 0xFF8D6BD6, 0xFFE0607E, 0xFFD23B3B, 0xFF14A3A0, 0xFF7FB53C, 0xFFF08BB4, 0xFF4458C7, 0xFFA8714A, 0xFFE3AE27};
     // Renk körü modlarının vurgu rengi
@@ -25,7 +26,13 @@ public abstract class Shell extends Ui {
 
     protected final Store store;
     protected final Feel feel;
-    protected final Handler handler = new Handler();
+    private boolean closed;
+    /** Kapanmış uygulamanın bekleyen işleri çalışmaz. */
+    protected final Handler handler = new Handler() {
+        public void dispatchMessage(Message m) {
+            if (!closed) super.dispatchMessage(m);
+        }
+    };
     private final String version;
     private Text text;
     private boolean auto, wasNight, ticked;
@@ -35,7 +42,7 @@ public abstract class Shell extends Ui {
     protected float enter = 1, slide = 1;
     private int pick;
 
-    // Ayarlar: adı, baştaki değeri, seçenek sayısı (0 açma/kapama, -1 dil listesi), gruplar
+    // Ayarlar: adı, baştaki değeri, seçenek sayısı (0 açma/kapama, -1 dil listesi, -2 oyunun kendi sayfası), gruplar
     private final String[] names;
     private final int[] options, groups;
     private final int blind;
@@ -49,6 +56,15 @@ public abstract class Shell extends Ui {
     protected int strip, barInk;
     private float right, low;
 
+    /** Mağaza: bölümler, fiyatlar, takılan ve alınmış görünümler; her oyunda aynı düzende çizilir. */
+    private String[] goods;
+    private int[][] price;
+    private Path[] tabs;
+    protected int[] worn = new int[0];
+    private int[] owned;
+    private int colors = -1;
+    protected int tab, tried;
+
     private boolean focus;
     private long clock;
 
@@ -57,19 +73,21 @@ public abstract class Shell extends Ui {
             help = path("M 8.5 9 C 8.5 4.3 15.5 4.3 15.5 9 C 15.5 11.5 12 11.5 12 14 M 12 18.4 L 12 18.6"),
             undo = path("M 9 6 L 4 11 L 9 16 M 4 11 L 14 11 C 21 11 21 21 14 21 L 11 21"), redo = path("M 15 6 L 20 11 L 15 16 M 20 11 L 10 11 C 3 11 3 21 10 21 L 13 21"),
             bulb = path("M 9 17 C 3 13.500 6 5 12 5 C 18 5 21 13.500 15 17 Z M 10 21 L 14 21"), dots = path("M 12 4.800 L 12 5.200 O 12 5 0.600 M 12 11.800 L 12 12.200 O 12 12 0.600 M 12 18.800 L 12 19.200 O 12 19 0.600"),
-            check = path("M 5 13 L 10 18 L 19 6");
+            check = path("M 5 13 L 10 18 L 19 6"), drop = path("M 12 3 C 16 8 19 11 19 15 C 19 24 5 24 5 15 C 5 11 8 8 12 3 Z");
 
     private final Runnable tick = new Runnable() {
         public void run() {
             if (!running()) return;
             sync();
             invalidate();
-            handler.postDelayed(this, 1000 - time() % 1000 + 5);
+            handler.postDelayed(this, beat() - time() % beat() + 5);
         }
     };
 
     protected Shell(Activity a, String name, String version, int[] sounds, String[] names, int[] first, int[] options, int[] groups) {
         super(a);
+        still = BACK;
+        mute = SWALLOW;
         this.version = version;
         this.names = names;
         this.options = options;
@@ -88,9 +106,6 @@ public abstract class Shell extends Ui {
 
     // --- oyunun dolduracakları ---
 
-    /** Seçilen vurgu rengi. */
-    protected abstract int chosen();
-
     protected abstract void drawScreen(int s);
 
     /** Panelin yüksekliği (piksel); tek satır düğme yüksekliği için row() kullanılır. */
@@ -101,6 +116,10 @@ public abstract class Shell extends Ui {
     /** Oyun ekranında geri düğmesinden sonraki çubuk düğmeleri; her biri slot() ile çizilir. */
     protected abstract void tools();
 
+    /** Oyunun kendi ekranlarında geri düğmesinden sonraki çubuk düğmeleri. */
+    protected void extras() {
+    }
+
     protected abstract void action(int id, int arg);
 
     /** Oyun sürüyor mu: süre işlesin mi? */
@@ -108,12 +127,37 @@ public abstract class Shell extends Ui {
 
     protected abstract int time();
 
+    /** Süre kaç milisaniyede bir yeniden çizilir; 1000'i tam bölmeli. */
+    protected int beat() {
+        return 1000;
+    }
+
     protected abstract void passed(long ms);
 
     /** Şimdi diske yaz. */
     protected abstract void save();
 
     protected abstract void discard();
+
+    /** Mağazadaki örnek; denenen görünüm look() ile okunur. */
+    protected abstract void sample(float l, float t, float r, float b);
+
+    /** Mağaza satırının küçük örneği; renk bölümünü kabuk çizer. */
+    protected abstract void swatch(int g, int i, float x, float y);
+
+    /** Mağazada bölüm değişti ya da (picked) bir görünüm seçildi. */
+    protected void trying(boolean picked) {
+    }
+
+    /** Panel dışarı dokununca kapanmasın mı? */
+    protected boolean modal() {
+        return false;
+    }
+
+    /** Seçenek sayısı -2 olan ayarın yazısı; dokununca action(ROW, i) gelir. */
+    protected String chosen(int i) {
+        return "";
+    }
 
     /** Ekran değişti. */
     protected void shown() {
@@ -134,6 +178,11 @@ public abstract class Shell extends Ui {
         return text.get(k, a, b);
     }
 
+    /** Arayüz dilinin kodu. */
+    protected String tongue() {
+        return Text.LANGS[text.lang][0];
+    }
+
     private void speak() {
         locale = Locale.getDefault().toString();
         int i = Text.find(store.text("lang"));
@@ -148,15 +197,19 @@ public abstract class Shell extends Ui {
         wasNight = night();
         light = set[MODE] == 1 || set[MODE] == 0 && !wasNight;
         int th = light ? 0 : 1 + set[DARK];
-        accent = blind >= 0 && set[blind] > 0 ? SAFE[set[blind]] : chosen();
-        onAccent = lum(accent) > 115 ? ON_ORANGE : 0xFFFFFFFF;
-        mine = light ? mix(accent, 0xFF000000, .32f) : mix(accent, 0xFFFFFFFF, .3f);
+        accent = blind >= 0 && set[blind] > 0 ? SAFE[set[blind]] : colors < 0 ? ORANGE : ACCENT[worn[colors]];
+        tint();
         feel.sound = set[SOUND] == 1;
         feel.haptic = set[HAPTIC] == 1;
         strip = th == 0 ? 0xFFDFE0E5 : th == 1 ? 0xFF26272D : 0xFF131316;
         barInk = light ? 0xFF1B1B1D : 0xFFF1F1F3;
         colors(th == 0 ? 0xFFECECEF : th == 1 ? 0xFF1B1C20 : 0xFF000000, th == 0 ? 0xFFFFFFFF : th == 1 ? 0xFF2B2C33 : 0xFF17171A,
                 light ? 0xFF1B1B1D : 0xFFF1F1F3, light ? 0xFF66666D : 0xFFA3A3AD, light ? 0xFFD3D3D9 : 0xFF3B3C44, light);
+    }
+
+    private void tint() {
+        onAccent = lum(accent) > 115 ? ON_ORANGE : 0xFFFFFFFF;
+        mine = light ? mix(accent, 0xFF000000, .32f) : mix(accent, 0xFFFFFFFF, .3f);
     }
 
     public static int lum(int c) {
@@ -180,6 +233,7 @@ public abstract class Shell extends Ui {
         enter = 0;
         focusId = -1;
         resetScroll();
+        if (s == SHOP) tried = worn[tab];
         shown();
         restartClock();
     }
@@ -226,7 +280,7 @@ public abstract class Shell extends Ui {
         handler.removeCallbacks(tick);
         invalidate();
         clock = running() ? SystemClock.uptimeMillis() : 0;
-        if (clock != 0) handler.postDelayed(tick, 1000 - time() % 1000 + 5);
+        if (clock != 0) handler.postDelayed(tick, beat() - time() % beat() + 5);
     }
 
     /** Yeni oyuna geçerken eski oyunun süresi karışmasın. */
@@ -240,7 +294,20 @@ public abstract class Shell extends Ui {
         restartClock();
     }
 
+    /** Ekran odağı hiç gitmeden dönüldüyse odak haberi gelmez; süre yine de yürüsün. */
+    public void resumed() {
+        feel.away = false;
+        if (!focus && hasWindowFocus()) focused(true);
+    }
+
+    public void close() {
+        closed = true;
+        feel.close();
+        store.close();
+    }
+
     public void pause() {
+        feel.away = true;
         feel.rest();
         sync();
         focus = false;
@@ -268,7 +335,7 @@ public abstract class Shell extends Ui {
 
     /** Düğme sesini kendisi çıkaran kimlikler. */
     protected boolean silent(int id) {
-        return id == SWALLOW;
+        return id == SWALLOW || id == ITEM;
     }
 
     protected void touched(int id, boolean release) {
@@ -289,7 +356,8 @@ public abstract class Shell extends Ui {
             case BACK: goBack(); break;
             case DISCARD: discard(); break;
             case ROW:
-                if (options[a] < 0) languages();
+                if (options[a] == -2) action(ROW, a);
+                else if (options[a] < 0) languages();
                 else if (options[a] > 0) {
                     pick = a;
                     open(PICK);
@@ -310,6 +378,17 @@ public abstract class Shell extends Ui {
                 speak();
                 show(SETTINGS);
                 break;
+            case TAB:
+                tab = a;
+                tried = worn[a];
+                resetScroll();
+                trying(false);
+                break;
+            case TRY:
+                tried = a;
+                trying(true);
+                break;
+            case ITEM: buy(a); break;
             default: action(id, a);
         }
         invalidate();
@@ -329,6 +408,7 @@ public abstract class Shell extends Ui {
         if (screen != GAME) mirror((x0 + x1) / 2);
         if (screen == SETTINGS) settings();
         else if (screen == LANGUAGES) tongues();
+        else if (screen == SHOP) shop();
         else drawScreen(screen);
         unmirror();
         canvas.restore();
@@ -354,7 +434,10 @@ public abstract class Shell extends Ui {
             if (screen == GAME) {
                 slot(0, 6, cross, true, false, SHEET, LEAVE);
                 tools();
-            } else slot(0, 6, back, true, false, BACK, 0);
+            } else {
+                slot(0, 6, back, true, false, BACK, 0);
+                extras();
+            }
             return;
         }
         boolean wide = !side && right - x0 > (y1 - y0) * 1.05f;
@@ -398,7 +481,7 @@ public abstract class Shell extends Ui {
         canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
         clearHits();
         mirror((x0 + x1) / 2);
-        hit(-getWidth(), 0, 2 * getWidth(), getHeight(), CLOSE, 0, false);
+        hit(-getWidth(), 0, 2 * getWidth(), getHeight(), modal() ? SWALLOW : CLOSE, 0, modal());
         float w = Math.min(x1 - x0, 480 * dp), l = x0 + (x1 - x0 - w) / 2, r = l + w, pad = 20 * dp, full = y1 - y0 - 20 * dp - 2 * pad;
         float h = sheet == PICK ? 44 * dp + rows(options[pick], full - 44 * dp) : sheet == SURE || sheet == LEAVE ? 44 * dp + rows(2, full - 44 * dp) : sheetHeight(full);
         float y = y1 - h - 2 * pad + (1 - ease(slide)) * h * .6f;
@@ -449,8 +532,11 @@ public abstract class Shell extends Ui {
         float y = (t + b) / 2;
         if (side == null) text(s, (l + rr) / 2, y, (main ? 21 : 19) * dp, fg, CENTER, main ? bold : normal, rr - l - 24 * dp);
         else {
-            float w = side.length() == 0 ? 0 : text(side, rr - 20 * dp, y, 15 * dp, main ? onAccent : muted, RIGHT, normal, (rr - l) * .45f);
-            text(s, l + 20 * dp, y, 19 * dp, fg, LEFT, normal, rr - l - w - 52 * dp);
+            // Dar düğmede kenarlar ve yan yazı küçülür ki asıl yazı okunur kalsın
+            boolean slim = rr - l < 200 * dp;
+            float in = (slim ? 13 : 20) * dp;
+            float w = side.length() == 0 ? 0 : text(side, rr - in, y, (slim ? 12 : 15) * dp, main ? onAccent : muted, RIGHT, normal, (rr - l) * .45f);
+            text(s, l + in, y, 19 * dp, fg, LEFT, normal, rr - l - w - 2 * in - (slim ? 7 : 12) * dp);
         }
         hit(l, t, rr, b, id, arg, false);
     }
@@ -497,7 +583,7 @@ public abstract class Shell extends Ui {
                 boolean dead = i == HAPTIC && !feel.canVibrate;
                 if (k > 0) rule(l, y + rh * k, rr);
                 float side = 62 * dp;
-                if (options[i] != 0) side = text(options[i] < 0 ? Text.LANGS[text.lang][1] : t(names[i] + set[i]), rr - 16 * dp, m, 17 * dp, muted, RIGHT, normal, (rr - l) * .45f) + 30 * dp;
+                if (options[i] != 0) side = text(options[i] == -2 ? chosen(i) : options[i] < 0 ? Text.LANGS[text.lang][1] : t(names[i] + set[i]), rr - 16 * dp, m, 17 * dp, muted, RIGHT, normal, (rr - l) * .45f) + 30 * dp;
                 else if (dead) side = text(t("noHaptic"), rr - 74 * dp, m, 14 * dp, muted, RIGHT, normal, (rr - l) * .35f) + 90 * dp;
                 if (options[i] == 0) toggle(rr - 16 * dp, m, set[i] == 1 && !dead, dead);
                 text(t(names[i]), l + 16 * dp, m, 17 * dp, dead ? muted : ink, LEFT, normal, rr - l - side - 24 * dp);
@@ -544,6 +630,108 @@ public abstract class Shell extends Ui {
             hit(l, y, rr, y + rh, TONGUE, g, false);
         }
         endPage(y, t("language"));
+    }
+
+    // --- mağaza ---
+
+    /** Mağazanın bölümleri; "accent" bölümü vurgu rengidir. Oyun kurulurken bir kez çağrılır. */
+    protected void sells(String[] goods, int[][] price, Path[] tabs) {
+        this.goods = goods;
+        this.price = price;
+        this.tabs = tabs;
+        worn = new int[goods.length];
+        owned = new int[goods.length];
+        for (int i = 0; i < goods.length; i++) {
+            worn[i] = store.num(goods[i], 0);
+            owned[i] = store.num(goods[i] + "Own", 1);
+            if (goods[i].equals("accent")) colors = i;
+        }
+    }
+
+    /** Bölümde gösterilecek görünüm: mağazada denenen, yoksa takılan. */
+    protected int look(int g) {
+        return screen == SHOP && g == tab ? tried : worn[g];
+    }
+
+    private void buy(int i) {
+        tried = i;
+        trying(true);
+        if ((owned[tab] >> i & 1) == 0) {
+            int coins = store.num("coins", 0);
+            if (coins < price[tab][i]) {
+                feel.play(Feel.ERROR);
+                return;
+            }
+            store.put("coins", coins - price[tab][i]);
+            owned[tab] |= 1 << i;
+            store.put(goods[tab] + "Own", owned[tab]);
+            feel.play(Feel.DONE);
+        } else feel.play(Feel.TICK);
+        worn[tab] = i;
+        store.put(goods[tab], i);
+        style();
+    }
+
+    private void shop() {
+        float l = column(520), rr = x0 + x1 - l, w = rr - l, ph = 132 * dp;
+        // Yer varsa örnek masa yukarıda sabit kalır, liste altında kayar
+        boolean stay = y1 - y0 > 520 * dp;
+        float top = (stay ? 60 + 52 + 8 : 60) * dp + (stay ? ph : 0), y = page(top);
+        int coins = store.num("coins", 0);
+        if (!stay) {
+            counter(l, y, rr, ph);
+            y += ph + 60 * dp;
+        }
+        y += paragraph(t("earn"), l + 4 * dp, y + 4 * dp, w - 8 * dp, 14 * dp, muted, true) + 14 * dp;
+        text(t(goods[tab]), l + 4 * dp, y + 10 * dp, 20 * dp, ink, LEFT, bold, w);
+        y += 30 * dp;
+        float rh = 62 * dp;
+        int n = price[tab].length;
+        box(l, y, rr, y + rh * n, 16 * dp, tile);
+        for (int i = 0; i < n; i++, y += rh) {
+            float m = y + rh / 2, ix = l + 36 * dp;
+            boolean own = (owned[tab] >> i & 1) != 0, on = worn[tab] == i, can = own || coins >= price[tab][i];
+            if (i == tried) box(l + 4 * dp, y + 3 * dp, rr - 4 * dp, y + rh - 3 * dp, 13 * dp, mix(tile, accent, .16f));
+            canvas.save();
+            if (rtl) canvas.scale(-1, 1, ix, 0);
+            if (tab == colors) box(ix - 19 * dp, m - 19 * dp, ix + 19 * dp, m + 19 * dp, 10 * dp, ACCENT[i]);
+            else swatch(tab, i, ix, m);
+            canvas.restore();
+            String s = on ? t("inUse") : own ? t("use") : "" + price[tab][i];
+            float mark = on || own ? 0 : 12 * dp, bw = Math.min(w * .42f, Math.max(92 * dp, width(s, 15 * dp, normal) + 26 * dp + mark * 2));
+            hit(l, y, rr, y + rh, TRY, i, false);
+            if (!on) {
+                box(rr - 14 * dp - bw, m - 19 * dp, rr - 14 * dp, m + 19 * dp, 12 * dp, can ? own ? bg : accent : mix(tile, line, .5f));
+                hit(rr - 18 * dp - bw, y, rr, y + rh, ITEM, i, false);
+            }
+            if (mark > 0) coin(rr - 14 * dp - bw / 2 - width(s, 15 * dp, normal) / 2, m, 20 * dp, can ? onAccent : muted, can ? accent : tile);
+            text(s, rr - 14 * dp - bw / 2 + mark, m, 15 * dp, on ? mine : !can ? muted : own ? ink : onAccent, CENTER, normal, bw - 16 * dp);
+            text(t(goods[tab] + i), l + 68 * dp, m, 17 * dp, ink, LEFT, normal, w - 92 * dp - bw);
+        }
+        endPage(y, top, t("shop"));
+        String s = "" + coins;
+        float cw = text(s, rr - 2 * dp, y0 + 32 * dp, 19 * dp, ink, RIGHT, bold, 0);
+        coin(rr - cw - 17 * dp, y0 + 32 * dp, 23 * dp, ORANGE, ON_ORANGE);
+        if (stay) counter(l, y0 + 60 * dp, rr, ph);
+    }
+
+    /** Örnek masa ve altındaki bölüm düğmeleri. */
+    private void counter(float l, float y, float r, float h) {
+        int kept = accent;
+        if (tab == colors) {
+            accent = ACCENT[tried];
+            tint();
+        }
+        sample(l, y, r, y + h);
+        accent = kept;
+        tint();
+        y += h + 8 * dp;
+        float w = (r - l) / goods.length;
+        for (int i = 0; i < goods.length; i++) {
+            if (i == tab) box(l + w * i + dp, y, l + w * (i + 1) - dp, y + 44 * dp, 12 * dp, accent);
+            icon(tabs[i], l + w * (i + .5f), y + 22 * dp, 25 * dp, i == tab ? onAccent : ink);
+            hit(l + w * i, y, l + w * (i + 1), y + 44 * dp, TAB, i, false);
+        }
     }
 
     private void toggle(float r, float y, boolean on, boolean dead) {

@@ -131,6 +131,11 @@ public abstract class Ui extends View {
         return Text.is(lang, Text.SYSTEM) ? Typeface.DEFAULT : plain;
     }
 
+    /** O dilin kalın yazı tipi. */
+    protected Typeface heavy(int lang) {
+        return Text.is(lang, Text.SYSTEM) ? Typeface.DEFAULT_BOLD : plainBold;
+    }
+
     /** Telefonda bu dilin harfleri var mı? Dilin adındaki ilk harfe bakar. */
     protected boolean readable(int lang) {
         if (!Text.is(lang, Text.SYSTEM)) return true;
@@ -483,6 +488,15 @@ public abstract class Ui extends View {
         hits = 0;
     }
 
+    /** Ekrandaki parmak sayısı; çoklu dokunma Android 2.0'da geldi. */
+    protected static int fingers(MotionEvent e) {
+        return Modern.SDK >= 5 ? Modern.fingers(e) : 1;
+    }
+
+    protected static float finger(MotionEvent e, int i, boolean down) {
+        return Modern.finger(e, i, down);
+    }
+
     private int find(float x, float y) {
         for (int i = hits - 1; i >= 0; i--)
             if (x >= box[i * 4] && x < box[i * 4 + 2] && y >= box[i * 4 + 1] && y < box[i * 4 + 3]) return i;
@@ -564,6 +578,8 @@ public abstract class Ui extends View {
             return true;
         }
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            // Basılı tutulan tuş düğmeye bir kez basar
+            if (e.getRepeatCount() > 0) return true;
             for (int i = 0; keys && i < hits; i++) if (ids[i] == focusId && args[i] == focusArg) {
                 click(focusId, focusArg);
                 return true;
