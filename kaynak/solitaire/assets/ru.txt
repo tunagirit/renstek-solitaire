@@ -1,3 +1,4 @@
+name=Пасьянс
 play=Играть
 resume=Продолжить
 settings=Настройки

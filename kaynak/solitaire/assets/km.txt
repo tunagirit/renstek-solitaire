@@ -1,3 +1,4 @@
+name=សូលីធែរ
 play=លេង
 resume=បន្ត
 settings=ការកំណត់

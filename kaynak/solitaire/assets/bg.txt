@@ -1,3 +1,4 @@
+name=Пасианс
 play=Играй
 resume=Продължи
 settings=Настройки

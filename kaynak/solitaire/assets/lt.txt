@@ -1,3 +1,4 @@
+name=Pasjansas
 play=Žaisti
 resume=Tęsti
 settings=Nustatymai

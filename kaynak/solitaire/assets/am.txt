@@ -1,3 +1,4 @@
+name=ሶሊቴር
 play=ተጫወት
 resume=ቀጥል
 settings=ቅንብሮች

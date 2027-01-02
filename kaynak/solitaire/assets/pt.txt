@@ -1,3 +1,4 @@
+name=Paciência
 play=Jogar
 resume=Continuar
 settings=Definições

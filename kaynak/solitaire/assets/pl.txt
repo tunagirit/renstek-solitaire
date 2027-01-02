@@ -1,3 +1,4 @@
+name=Pasjans
 play=Graj
 resume=Kontynuuj
 settings=Ustawienia

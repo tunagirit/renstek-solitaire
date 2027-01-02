@@ -1,3 +1,4 @@
+name=सॉलिटेयर
 play=खेलें
 resume=जारी रखें
 settings=सेटिंग

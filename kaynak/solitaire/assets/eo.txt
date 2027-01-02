@@ -1,3 +1,4 @@
+name=Pacienco
 play=Ludi
 resume=Daŭrigi
 settings=Agordoj

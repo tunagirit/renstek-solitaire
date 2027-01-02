@@ -1,3 +1,4 @@
+name=Kabale
 play=Spil
 resume=Fortsæt
 settings=Indstillinger

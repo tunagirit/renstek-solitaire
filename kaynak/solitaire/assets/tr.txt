@@ -1,3 +1,4 @@
+name=Solitaire
 play=Oyna
 resume=Devam et
 settings=Ayarlar

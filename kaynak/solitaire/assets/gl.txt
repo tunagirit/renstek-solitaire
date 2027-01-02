@@ -1,3 +1,4 @@
+name=Solitario
 play=Xogar
 resume=Continuar
 settings=Axustes

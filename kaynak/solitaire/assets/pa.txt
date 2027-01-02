@@ -1,3 +1,4 @@
+name=ਸੋਲੀਟੇਅਰ
 play=ਖੇਡੋ
 resume=ਜਾਰੀ ਰੱਖੋ
 settings=ਸੈਟਿੰਗਾਂ

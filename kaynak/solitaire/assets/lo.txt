@@ -1,3 +1,4 @@
+name=ໂຊລິແທ
 play=ຫຼິ້ນ
 resume=ຫຼິ້ນຕໍ່
 settings=ຕັ້ງຄ່າ

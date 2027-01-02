@@ -1,3 +1,4 @@
+name=Solitaire
 play=Cheza
 resume=Endelea
 settings=Mipangilio

@@ -1,3 +1,4 @@
+name=সলিটেয়ার
 play=খেলুন
 resume=চালিয়ে যান
 settings=সেটিংস

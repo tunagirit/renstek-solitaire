@@ -1,3 +1,4 @@
+name=Solitaire
 play=Hrať
 resume=Pokračovať
 settings=Nastavenia

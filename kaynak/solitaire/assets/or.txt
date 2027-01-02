@@ -1,3 +1,4 @@
+name=ସଲିଟେୟାର
 play=ଖେଳନ୍ତୁ
 resume=ଜାରି ରଖନ୍ତୁ
 settings=ସେଟିଂସ

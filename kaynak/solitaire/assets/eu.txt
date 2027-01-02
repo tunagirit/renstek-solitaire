@@ -1,3 +1,4 @@
+name=Solitarioa
 play=Jokatu
 resume=Jarraitu
 settings=Ezarpenak

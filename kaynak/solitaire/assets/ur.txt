@@ -1,3 +1,4 @@
+name=سولیٹیئر
 play=کھیلیں
 resume=جاری رکھیں
 settings=ترتیبات

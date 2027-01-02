@@ -1,3 +1,4 @@
+name=Solitaire
 play=Luaj
 resume=Vazhdo
 settings=Cilësimet

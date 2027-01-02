@@ -1,3 +1,4 @@
+name=Pasianssi
 play=Pelaa
 resume=Jatka
 settings=Asetukset

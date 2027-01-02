@@ -1,3 +1,4 @@
+name=Solitaire
 play=Chwarae
 resume=Parhau
 settings=Gosodiadau

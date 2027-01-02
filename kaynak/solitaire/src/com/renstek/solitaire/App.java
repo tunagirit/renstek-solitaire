@@ -17,7 +17,7 @@ import renstek.core.Shell;
 
 /** Solitaire'in ekranları (A Karo tasarımı). Kuralları Board ve Game bilir. */
 final class App extends Shell {
-    static final String VERSION = "0.1.1";
+    static final String VERSION = "0.1.2";
     private static final int TYPES = 10, DAILY = 11, STUCK = 12;
     private static final int VARIANT = 100, DEAL = 101, DAY = 102, RESUME = 103, TOOL = 104, RESTART = 105, CARD = 106, AGAIN = 110, REPLAY = 111;
     private static final int UNDO = 0, REDO = 1, HINT = 2, COLLECT = 3;
@@ -847,7 +847,7 @@ final class App extends Shell {
             canvas.restore();
         }
         canvas.restore();
-        text("Solitaire", ax, ay + u * 2.2f, Math.min(46 * dp, u * .55f), ink, CENTER, title, wide ? w / 2 - 40 * dp : cw);
+        text(t("name"), ax, ay + u * 2.2f, Math.min(46 * dp, u * .55f), ink, CENTER, named(t("name")), wide ? w / 2 - 40 * dp : cw);
         button(l, top, r, top + bh, t("play"), null, SHEET, TYPES, true);
         if (res >= 0) button(l, top + step, r, top + step + bh, t("resume"), (cw < 260 * dp ? "" : family(slots[res].variant) + ", ") + clock(slots[res].time), RESUME, res, false);
         float y = top + step * (res >= 0 ? 2 : 1);

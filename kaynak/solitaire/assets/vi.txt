@@ -1,3 +1,4 @@
+name=Solitaire
 play=Chơi
 resume=Tiếp tục
 settings=Cài đặt

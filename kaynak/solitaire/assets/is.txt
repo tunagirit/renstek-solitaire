@@ -1,3 +1,4 @@
+name=Kapall
 play=Spila
 resume=Halda áfram
 settings=Stillingar

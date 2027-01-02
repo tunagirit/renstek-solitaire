@@ -1,3 +1,4 @@
+name=Пасијанс
 play=Играј
 resume=Продолжи
 settings=Поставки

@@ -1,3 +1,4 @@
+name=Пасянс
 play=Бозӣ
 resume=Идома додан
 settings=Танзимот

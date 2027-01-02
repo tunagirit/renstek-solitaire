@@ -1,3 +1,4 @@
+name=Solitaire
 play=Jouer
 resume=Continuer
 settings=Paramètres

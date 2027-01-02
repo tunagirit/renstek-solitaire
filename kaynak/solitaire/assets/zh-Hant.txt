@@ -1,3 +1,4 @@
+name=接龍
 play=開始
 resume=繼續
 settings=設定

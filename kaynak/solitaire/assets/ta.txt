@@ -1,3 +1,4 @@
+name=சாலிடர்
 play=விளையாடு
 resume=தொடரவும்
 settings=அமைப்புகள்

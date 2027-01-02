@@ -1,3 +1,4 @@
+name=Пасьянс
 play=Гуляць
 resume=Працягнуць
 settings=Налады

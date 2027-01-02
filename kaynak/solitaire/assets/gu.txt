@@ -1,3 +1,4 @@
+name=સોલિટેર
 play=રમો
 resume=ચાલુ રાખો
 settings=સેટિંગ્સ

@@ -1,3 +1,4 @@
+name=Solitaire
 play=Main
 resume=Lanjutkan
 settings=Setelan

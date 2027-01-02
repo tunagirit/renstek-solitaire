@@ -1,3 +1,4 @@
+name=Patience
 play=Spelen
 resume=Doorgaan
 settings=Instellingen

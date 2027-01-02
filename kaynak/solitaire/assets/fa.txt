@@ -1,3 +1,4 @@
+name=سولیتر
 play=بازی
 resume=ادامه
 settings=تنظیمات

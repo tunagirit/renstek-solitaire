@@ -1,3 +1,4 @@
+name=Solitaire
 play=O‘ynash
 resume=Davom etish
 settings=Sozlamalar

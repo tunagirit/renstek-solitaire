@@ -1,3 +1,4 @@
+name=Solitaire
 play=Bilîze
 resume=Bidomîne
 settings=Mîheng

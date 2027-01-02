@@ -1,3 +1,4 @@
+name=Pasziánsz
 play=Játék
 resume=Folytatás
 settings=Beállítások

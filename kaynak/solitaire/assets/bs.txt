@@ -1,3 +1,4 @@
+name=Solitaire
 play=Igraj
 resume=Nastavi
 settings=Postavke

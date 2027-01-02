@@ -1,3 +1,4 @@
+name=سوليتير
 play=العب
 resume=متابعة
 settings=الإعدادات

@@ -1,3 +1,4 @@
+name=Pasjansa
 play=Igraj
 resume=Nadaljuj
 settings=Nastavitve

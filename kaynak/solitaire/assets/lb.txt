@@ -1,3 +1,4 @@
+name=Solitaire
 play=Spillen
 resume=Weiderspillen
 settings=Astellungen

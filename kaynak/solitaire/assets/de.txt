@@ -1,3 +1,4 @@
+name=Solitär
 play=Spielen
 resume=Fortsetzen
 settings=Einstellungen

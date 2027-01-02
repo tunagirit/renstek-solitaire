@@ -1,3 +1,4 @@
+name=Πασιέντζα
 play=Παίξε
 resume=Συνέχεια
 settings=Ρυθμίσεις

@@ -1,3 +1,4 @@
+name=סוליטר
 play=שחק
 resume=המשך
 settings=הגדרות

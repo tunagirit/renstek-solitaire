@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.1/renstek-solitaire-0.1.1.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_for_Android-F26B1F?style=for-the-badge" alt="⬇ Download for Android"></a>
-  <a href="https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.1/renstek-solitaire-0.1.1-legacy.apk"><img src="https://img.shields.io/badge/Legacy%3A_Android_1.1_%E2%80%93_4.4-455a64?style=for-the-badge" alt="Legacy: Android 1.1 – 4.4"></a>
+  <a href="https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.2/renstek-solitaire-0.1.2.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_for_Android-F26B1F?style=for-the-badge" alt="⬇ Download for Android"></a>
+  <a href="https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.2/renstek-solitaire-0.1.2-legacy.apk"><img src="https://img.shields.io/badge/Legacy%3A_Android_1.1_%E2%80%93_4.4-455a64?style=for-the-badge" alt="Legacy: Android 1.1 – 4.4"></a>
 </p>
 
 <p align="center">
@@ -58,11 +58,11 @@ A plain solitaire for phones and tablets, with Klondike, Spider and FreeCell. No
 | 🪶 **Tiny** | About 450 KB. The screen is redrawn only when something changes. |
 
 ### 📲 Install
-1. Download [renstek-solitaire-0.1.1.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.1/renstek-solitaire-0.1.1.apk). It needs Android 5.0 or later.
+1. Download [renstek-solitaire-0.1.2.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.2/renstek-solitaire-0.1.2.apk). It needs Android 5.0 or later.
 2. Tap the file and, if asked, allow installing from this source.
 3. If Play Protect warns you, choose to install anyway under the details. The app is not in a store yet.
 
-For Android 1.1 – 4.4, download the Legacy package instead: [renstek-solitaire-0.1.1-legacy.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.1/renstek-solitaire-0.1.1-legacy.apk).
+For Android 1.1 – 4.4, download the Legacy package instead: [renstek-solitaire-0.1.2-legacy.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.2/renstek-solitaire-0.1.2-legacy.apk).
 
 ### ✅ Tested on real phones
 - **Android 17**: the standard package
@@ -94,11 +94,11 @@ Telefonda ve tablette çalışan; Klondike, Spider ve FreeCell oynatan sade bir 
 | 🪶 **Minicik** | Yaklaşık 450 KB. Bir şey değişmedikçe ekran yeniden çizilmez. |
 
 ### 📲 Kurulum
-1. [renstek-solitaire-0.1.1.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.1/renstek-solitaire-0.1.1.apk) dosyasını indir. Android 5.0 ve üstü gerekir.
+1. [renstek-solitaire-0.1.2.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.2/renstek-solitaire-0.1.2.apk) dosyasını indir. Android 5.0 ve üstü gerekir.
 2. Dosyaya dokun, telefon isterse bu kaynaktan yüklemeye izin ver.
 3. Play Protect uyarırsa ayrıntılardan yine de yükle seçeneğini kullan. Uygulama henüz mağazada değil.
 
-Android 1.1 – 4.4 için bunun yerine Legacy paketini indir: [renstek-solitaire-0.1.1-legacy.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.1/renstek-solitaire-0.1.1-legacy.apk).
+Android 1.1 – 4.4 için bunun yerine Legacy paketini indir: [renstek-solitaire-0.1.2-legacy.apk](https://github.com/tunagirit/renstek-solitaire/releases/download/v0.1.2/renstek-solitaire-0.1.2-legacy.apk).
 
 ### ✅ Gerçek telefonda denendi
 - **Android 17**: normal paket

@@ -1,3 +1,4 @@
+name=Patiens
 play=Spela
 resume=Fortsätt
 settings=Inställningar

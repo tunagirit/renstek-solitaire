@@ -1,3 +1,4 @@
+name=Kabal
 play=Spill
 resume=Fortsett
 settings=Innstillinger

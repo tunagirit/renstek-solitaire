@@ -1,3 +1,4 @@
+name=โซลิแทร์
 play=เล่น
 resume=เล่นต่อ
 settings=การตั้งค่า

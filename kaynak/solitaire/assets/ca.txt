@@ -1,3 +1,4 @@
+name=Solitari
 play=Juga
 resume=Continua
 settings=Configuració

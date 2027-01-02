@@ -1,3 +1,4 @@
+name=सॉलिटेअर
 play=खेळा
 resume=सुरू ठेवा
 settings=सेटिंग्ज

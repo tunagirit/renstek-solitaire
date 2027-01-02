@@ -1,3 +1,4 @@
+name=ソリティア
 play=プレイ
 resume=続ける
 settings=設定

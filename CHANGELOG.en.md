@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2] – 2027-01-02
+
+- The game's name is shown in each of the 82 languages
+- The name under the icon follows the phone's language
+
 ## [0.1.1] – 2027-01-02
 
 - On old phones (Android 1.1 – 4.4) the app is now called just "Solitaire", without "Legacy".

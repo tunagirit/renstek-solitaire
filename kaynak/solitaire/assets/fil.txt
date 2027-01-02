@@ -1,3 +1,4 @@
+name=Solitaire
 play=Maglaro
 resume=Magpatuloy
 settings=Mga Setting

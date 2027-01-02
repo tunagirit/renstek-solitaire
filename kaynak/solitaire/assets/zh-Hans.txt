@@ -1,3 +1,4 @@
+name=纸牌接龙
 play=开始
 resume=继续
 settings=设置

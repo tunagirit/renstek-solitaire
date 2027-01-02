@@ -1,3 +1,4 @@
+name=Solitaire
 play=Joacă
 resume=Continuă
 settings=Setări
